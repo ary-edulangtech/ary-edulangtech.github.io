@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arya Ruflansyah — AI Data Annotator, LLM Evaluator & English Educator</title>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        editorial: {
+                            ivory: '#FAF9F6',
+                            charcoal: '#0F1115',
+                            carddark: '#171A21',
+                            amber: '#B45309',
+                            gold: '#D97706',
+                            emerald: '#047857'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-nav {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .portrait-rim {
+            box-shadow: 0 20px 45px -15px rgba(15, 17, 21, 0.22), 0 0 0 1px rgba(217, 119, 6, 0.35);
+        }
+        .dark .portrait-rim {
+            box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 158, 11, 0.35);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            section { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-[#FAF9F6] text-stone-900 dark:bg-[#0F1115] dark:text-stone-100 antialiased selection:bg-amber-500/20 selection:text-amber-800 dark:selection:text-amber-300">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Hidden File Input for Live Local Photo Preview -->
+    <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+
+    <!-- Sticky Glassmorphic Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full glass-nav bg-[#FAF9F6]/85 dark:bg-[#0F1115]/85 border-b border-stone-200/80 dark:border-stone-800 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Avatar & Domain -->
+            <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                <div class="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-amber-600/40 dark:ring-amber-500/40 bg-stone-900 flex items-center justify-center shrink-0">
+                    <img id="navProfileImg" src="profile.jpg" alt="Arya Ruflansyah" class="w-full h-full object-cover object-top" onerror="handleNavImgError()">
+                    <span id="navMonogramFallback" class="hidden font-heading font-bold text-xs text-amber-400 tracking-tight">AR</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-heading font-bold text-sm sm:text-base tracking-tight text-stone-900 dark:text-white leading-none">
+                        Arya Ruflansyah
+                    </span>
+                    <span id="navDomainLabel" class="font-mono text-[10px] text-amber-700 dark:text-amber-400 mt-0.5">
+                        ary-edulangtech.github.io
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600 dark:text-stone-300">
+                <a href="#about" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_about">About</a>
+                <a href="#competencies" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_competencies">Competencies</a>
+                <a href="#experience" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_experience">Experience</a>
+                <a href="#casestudies" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_casestudies">Case Studies</a>
+                <a href="#credentials" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_credentials">Credentials</a>
+                <a href="#contact" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-i18n="nav_contact">Contact</a>
+            </nav>
+
+            <!-- Controls: Language Switcher, Theme Toggle & Mobile Menu -->
+            <div class="flex items-center gap-2 sm:gap-2.5 no-print">
+                <!-- EN / ID Toggle -->
+                <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#171A21] text-xs font-mono font-semibold text-stone-700 dark:text-stone-200 hover:border-amber-600 dark:hover:border-amber-500 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer" aria-label="Switch Language">
+                    <span id="lang-en" class="text-amber-700 dark:text-amber-400 font-bold">EN</span>
+                    <span class="text-stone-300 dark:text-stone-600">/</span>
+                    <span id="lang-id" class="text-stone-400 dark:text-stone-500">ID</span>
+                </button>
+
+                <!-- Light/Dark Theme Toggle -->
+                <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#171A21] text-stone-700 dark:text-stone-200 hover:border-amber-600 dark:hover:border-amber-500 transition-all shadow-sm cursor-pointer" aria-label="Toggle Dark Mode">
+                    <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="icon-moon" class="w-4 h-4 text-stone-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#171A21] text-stone-700 dark:text-stone-200" aria-label="Open Navigation Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171A21] px-4 py-4 space-y-2">
+            <a href="#about" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_about">About</a>
+            <a href="#competencies" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_competencies">Competencies</a>
+            <a href="#experience" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_experience">Experience</a>
+            <a href="#casestudies" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_casestudies">Case Studies</a>
+            <a href="#credentials" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_credentials">Credentials</a>
+            <a href="#contact" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" data-i18n="nav_contact">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- 1. Hero & Featured Portrait Section (2-Column Asymmetric Split) -->
+        <section id="about" class="pt-10 pb-16 md:pt-16 md:pb-24 border-b border-stone-200/80 dark:border-stone-800">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Left Column: Intro, Executive Bio & Direct Links -->
+                <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+                    <!-- Availability Pill -->
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-700/10 dark:bg-emerald-500/10 border border-emerald-700/20 dark:border-emerald-400/20 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-medium">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+                        </span>
+                        <span data-i18n="hero_badge">Available for Remote AI Data Evaluation & Education Roles</span>
+                    </div>
+
+                    <!-- Display Heading & Subtitle -->
+                    <div class="space-y-3">
+                        <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.1]">
+                            Arya Ruflansyah
+                        </h1>
+                        <p class="text-base sm:text-lg font-heading font-semibold text-amber-800 dark:text-amber-400 leading-snug" data-i18n="hero_subtitle">
+                            Undergraduate English Education Student · AI Data Annotator & LLM Evaluator · English & Primary Educator
+                        </p>
+                    </div>
+
+                    <!-- Executive Summary -->
+                    <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl" data-i18n="hero_bio">
+                        English Education and Language Professional combining pedagogical expertise (Universitas Tama Jagakarsa) with analytical Large Language Model (LLM) evaluation, multimodal data annotation, prompt engineering, and structured curriculum design (Cambridge Curriculum, Kurikulum Merdeka, and CEFR). Proven ability to manage dual responsibilities across AI quality auditing, classroom instruction, and digital outreach.
+                    </p>
+
+                    <!-- Primary Action CTAs -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1 no-print">
+                        <a href="#contact" class="px-6 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white font-semibold text-sm transition-all shadow-sm flex items-center gap-2">
+                            <span data-i18n="cta_contact">Contact Me</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                        <a href="#casestudies" class="px-6 py-3 rounded-2xl bg-white dark:bg-[#171A21] text-stone-900 dark:text-white border border-stone-200 dark:border-stone-700 font-semibold text-sm hover:border-amber-600 dark:hover:border-amber-500 transition-all shadow-sm flex items-center gap-2">
+                            <span data-i18n="cta_casestudies">View Case Studies</span>
+                        </a>
+                        <button onclick="window.print()" class="px-5 py-3 rounded-2xl bg-amber-700/10 hover:bg-amber-700/15 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-900 dark:text-amber-300 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span data-i18n="cta_print">Print / Save CV</span>
+                        </button>
+                    </div>
+
+                    <!-- Direct Clickable Links Grid -->
+                    <div class="pt-3 border-t border-stone-200/80 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                        <a id="heroWebLink" href="https://ary-edulangtech.github.io" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-600 transition-colors truncate">
+                            <svg class="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                            <span id="heroWebLabel" class="truncate">ary-edulangtech.github.io</span>
+                        </a>
+                        <a id="heroGithubLink" href="https://github.com/ary-edulangtech" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-600 transition-colors truncate">
+                            <svg class="w-3.5 h-3.5 text-stone-800 dark:text-stone-200 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                            <span id="heroGithubLabel" class="truncate">github.com/ary-edulangtech</span>
+                        </a>
+                        <a id="heroLinkedinLink" href="https://www.linkedin.com/in/arya-ruflansyah" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-600 transition-colors truncate">
+                            <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path></svg>
+                            <span id="heroLinkedinLabel" class="truncate">linkedin.com/in/arya-ruflansyah</span>
+                        </a>
+                        <button onclick="copyEmail()" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-600 transition-colors truncate cursor-pointer">
+                            <span class="flex items-center gap-2 truncate">
+                                <svg class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                <span id="heroEmailLabel" class="truncate">aryaruflansyah.worker@gmail.com</span>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 shrink-0" data-i18n="copy_short">Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Featured 4:5 Portrait Card -->
+                <div class="lg:col-span-5 flex flex-col items-center lg:items-end order-1 lg:order-2">
+                    <div class="w-full max-w-[340px] rounded-3xl bg-white dark:bg-[#171A21] p-3.5 border border-stone-200/90 dark:border-stone-800 portrait-rim">
+                        <!-- 4:5 Portrait Frame -->
+                        <div class="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-stone-900 via-stone-800 to-amber-950">
+                            <img id="heroProfileImg" src="profile.jpg" alt="Arya Ruflansyah Portrait" class="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-[1.02]" onerror="handleHeroImgError()">
+
+                            <!-- Graceful Fallback Monogram if profile.jpg is not yet placed alongside index.html -->
+                            <div id="heroImgFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-stone-900 via-stone-900 to-amber-950">
+                                <div class="w-24 h-24 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shadow-lg mb-4">
+                                    <span class="font-heading text-4xl font-extrabold tracking-tight text-amber-300">AR</span>
+                                </div>
+                                <p class="text-xs font-mono text-stone-300 leading-relaxed max-w-[220px]" data-i18n="fallback_caption">
+                                    Upload <code class="text-amber-300">profile.jpg</code> alongside <code class="text-amber-300">index.html</code>
+                                </p>
+                                <button onclick="triggerPhotoUpload()" class="no-print mt-3 px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-colors cursor-pointer" data-i18n="preview_photo_btn">
+                                    Preview Photo Now
+                                </button>
+                            </div>
+
+                            <!-- Subtle Warm Vignette Overlay at Bottom -->
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 via-black/20 to-transparent"></div>
+
+                            <!-- Floating Credential Badge -->
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="px-3 py-1.5 rounded-xl bg-stone-950/80 backdrop-blur-md border border-amber-400/30 text-amber-200 font-mono text-[11px] font-semibold tracking-tight shadow-sm">
+                                    C1 English · LLM Evaluator
+                                </span>
+                                <!-- Live Photo Preview Upload Trigger -->
+                                <button onclick="triggerPhotoUpload()" title="Test / Preview Portrait Photo" class="no-print p-2 rounded-xl bg-stone-950/80 hover:bg-amber-600 backdrop-blur-md border border-white/15 text-white transition-colors cursor-pointer" aria-label="Upload Portrait Preview">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Compact Metric Badges Underneath Portrait -->
+                        <div class="grid grid-cols-3 gap-2 pt-3 text-center">
+                            <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#0F1115] border border-stone-200/70 dark:border-stone-800 py-2 px-1.5">
+                                <div class="font-heading font-bold text-xs sm:text-sm text-stone-900 dark:text-white" data-i18n="badge_langs">4 Languages</div>
+                                <div class="text-[10px] font-mono text-stone-500 dark:text-stone-400">ID·EN·ZH·AR</div>
+                            </div>
+                            <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#0F1115] border border-stone-200/70 dark:border-stone-800 py-2 px-1.5">
+                                <div class="font-heading font-bold text-xs sm:text-sm text-stone-900 dark:text-white" data-i18n="badge_certs">5 Certs</div>
+                                <div class="text-[10px] font-mono text-amber-700 dark:text-amber-400">AI & C1</div>
+                            </div>
+                            <div class="rounded-xl bg-[#FAF9F6] dark:bg-[#0F1115] border border-stone-200/70 dark:border-stone-800 py-2 px-1.5">
+                                <div class="font-heading font-bold text-xs sm:text-sm text-stone-900 dark:text-white">Jakarta & Bogor</div>
+                                <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400">ID / Remote</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Core Competencies (3 Pillars) -->
+        <section id="competencies" class="py-16 md:py-20 border-b border-stone-200/80 dark:border-stone-800">
+            <div class="max-w-2xl mb-10">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-i18n="comp_eyebrow">Core Pillars</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1" data-i18n="comp_title">Multidisciplinary Competencies</h2>
+                <p class="text-stone-600 dark:text-stone-400 text-sm sm:text-base mt-2" data-i18n="comp_subtitle">
+                    Bridging rigorous linguistic evaluation for AI models with structured classroom pedagogy and digital community outreach.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Pillar 1: AI Data Annotation & LLM Evaluation -->
+                <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-amber-600/50 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-600/10 text-amber-700 dark:text-amber-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-3" data-i18n="p1_title">AI Data Annotation & LLM Evaluation</h3>
+                    <ul class="space-y-2.5 text-sm text-stone-600 dark:text-stone-300">
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p1_b1">Multimodal text & visual response rating</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p1_b2">Factual accuracy, reasoning logic & safety compliance</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p1_b3">Prompt engineering & formal grammar analysis</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p1_b4">Structured English technical justifications & rubric adherence</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pillar 2: English & Primary Education -->
+                <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-emerald-600/50 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-700/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-3" data-i18n="p2_title">English & Primary Education</h3>
+                    <ul class="space-y-2.5 text-sm text-stone-600 dark:text-stone-300">
+                        <li class="flex items-start gap-2"><span class="text-emerald-700 dark:text-emerald-400 mt-0.5">•</span><span data-i18n="p2_b1">Cambridge Curriculum, Kurikulum Merdeka & CEFR framework</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-700 dark:text-emerald-400 mt-0.5">•</span><span data-i18n="p2_b2">Interactive worksheets, board activities & Quizziz modules</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-700 dark:text-emerald-400 mt-0.5">•</span><span data-i18n="p2_b3">Qur'an reading fluency, Tahfidz & simplified Tafsir</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-700 dark:text-emerald-400 mt-0.5">•</span><span data-i18n="p2_b4">Summative exam prep & formal student progress reporting</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pillar 3: Brand Outreach & CRM Communications -->
+                <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-stone-500/50 transition-colors">
+                    <div class="w-12 h-12 rounded-2xl bg-stone-500/10 text-stone-800 dark:text-stone-300 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-3" data-i18n="p3_title">Brand Outreach & CRM Communications</h3>
+                    <ul class="space-y-2.5 text-sm text-stone-600 dark:text-stone-300">
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p3_b1">Multi-channel outreach (LinkedIn, Instagram, Facebook, WhatsApp)</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p3_b2">Customer Relationship Management (CRM) & lead nurturing</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p3_b3">Trial class coordination & prospective client onboarding</span></li>
+                        <li class="flex items-start gap-2"><span class="text-amber-700 dark:text-amber-400 mt-0.5">•</span><span data-i18n="p3_b4">Educational content creation & Microsoft Excel tracking</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Complete Experience Timeline (All 9 Roles from CV with Filter Tabs) -->
+        <section id="experience" class="py-16 md:py-20 border-b border-stone-200/80 dark:border-stone-800">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="max-w-xl">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-i18n="exp_eyebrow">Career History</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1" data-i18n="exp_title">Professional Experience (9 Roles)</h2>
+                    <p class="text-stone-600 dark:text-stone-400 text-sm sm:text-base mt-2" data-i18n="exp_subtitle">
+                        Filter roles across AI & Tech, Education, and Brand & Outreach.
+                    </p>
+                </div>
+
+                <!-- Category Filter Tabs -->
+                <div class="flex flex-wrap gap-2 no-print" id="exp-filters">
+                    <button onclick="filterExperience('all')" data-filter="all" class="exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-amber-600 text-white transition-all cursor-pointer" data-i18n="filter_all">All (9)</button>
+                    <button onclick="filterExperience('ai')" data-filter="ai" class="exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#171A21] text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-amber-600 transition-all cursor-pointer" data-i18n="filter_ai">AI & Tech</button>
+                    <button onclick="filterExperience('education')" data-filter="education" class="exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#171A21] text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-emerald-600 transition-all cursor-pointer" data-i18n="filter_edu">Education</button>
+                    <button onclick="filterExperience('outreach')" data-filter="outreach" class="exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#171A21] text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-stone-500 transition-all cursor-pointer" data-i18n="filter_outreach">Brand & Outreach</button>
+                </div>
+            </div>
+
+            <div class="relative border-l-2 border-stone-200 dark:border-stone-800 ml-3 sm:ml-4 space-y-6" id="experience-timeline">
+
+                <!-- 1. Shining Bimbel Class — Primary Education Tutor -->
+                <article data-category="education" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e1_role">Primary Education Tutor</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300" data-i18n="tag_edu">Education</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">Shining Bimbel Class · <span class="text-stone-500 dark:text-stone-400 font-normal">Kelurahan Cilodong, Jawa Barat, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e1_date">Jun 2026 – Present</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e1_b1">Delivered comprehensive tutoring across core primary subjects (Science, Mathematics, English, Bahasa Indonesia, and Pancasila) aligned with both the Cambridge Curriculum and Kurikulum Merdeka.</li>
+                            <li data-i18n="e1_b2">Designed tailored learning materials, including interactive worksheets and educational board activities, to enhance student engagement.</li>
+                            <li data-i18n="e1_b3">Assisted students with daily homework, critical thinking development, and exam preparations (Summative Test & Final Test), providing regular performance feedback to parents and management.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- 2. SMK Buana Insan — English Teacher -->
+                <article data-category="education" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e2_role">English Teacher</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300" data-i18n="tag_edu">Education</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">SMK Buana Insan · <span class="text-stone-500 dark:text-stone-400 font-normal">Tajur Halang, Jawa Barat, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e2_date">Jul 2025 – Present</span>
+                        </div>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="e2_b1">
+                            Delivers structured secondary English instruction for vocational high school students, focusing on communicative grammar, reading comprehension, and practical language fluency.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 3. Outlier — AI Data Annotator -->
+                <article data-category="ai" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-amber-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e3_role">AI Data Annotator</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300" data-i18n="tag_ai">AI & Tech</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">Outlier · <span class="text-stone-500 dark:text-stone-400 font-normal">Oakland, California, United States (Remote)</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300" data-i18n="e3_date">Jun 2026 – Jul 2026</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e3_b1">Analyzed and rated generative AI responses across text and visual data for factual accuracy, reasoning logic, and safety compliance.</li>
+                            <li data-i18n="e3_b2">Authored clear, structured technical justifications in English detailing model performance and comparative quality metrics.</li>
+                            <li data-i18n="e3_b3">Consistently applied complex, evolving task guidelines to high-precision data annotations under strict remote deliverables.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- 4. Kunkwan Mandarin Indonesia — Brand Officer -->
+                <article data-category="outreach" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-stone-700 dark:bg-stone-400 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e4_role">Brand Officer</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-500/10 text-stone-700 dark:text-stone-300" data-i18n="tag_outreach">Brand & Outreach</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">Kunkwan Mandarin Indonesia | International Mandarin Training Centre · <span class="text-stone-500 dark:text-stone-400 font-normal">Jakarta Raya</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e4_date">May 2026 – Jul 2026</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e4_b1">Promoted Kunkwan's Mandarin training programs through active social media outreach (LinkedIn, Facebook, Instagram, and WhatsApp) to raise brand awareness.</li>
+                            <li data-i18n="e4_b2">Identified, contacted, and engaged prospective students via chat and direct messaging to handle inquiries and introduce trial classes.</li>
+                            <li data-i18n="e4_b3">Invited and coordinated potential student attendance for online briefs and trial sessions, ensuring smooth event onboarding.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- 5. MI Al Fatih — Quran Teacher -->
+                <article data-category="education" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e5_role">Quran Teacher</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300" data-i18n="tag_edu">Education</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">MI Al Fatih · <span class="text-stone-500 dark:text-stone-400 font-normal">Tajur Halang, Jawa Barat, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e5_date">Jul 2025 – Dec 2025</span>
+                        </div>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="e5_b1">
+                            Instructed elementary madrasah students in Qur'an recitation accuracy, tajwid fundamentals, and structured verse memorization.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 6. fondi Inc — Trainee -->
+                <article data-category="ai" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-amber-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e6_role">Trainee</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300" data-i18n="tag_ai">AI & Tech</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">fondi Inc · <span class="text-stone-500 dark:text-stone-400 font-normal">Shibuya, Tokyo, Japan (Remote)</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e6_date">Jun 2025 – Oct 2025</span>
+                        </div>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="e6_b1">
+                            Completed a 5-month remote traineeship with a Tokyo-based EdTech communication company, collaborating in an international English-speaking environment.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 7. SMK Buana Insan — Quran Teacher -->
+                <article data-category="education" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e7_role">Quran Teacher</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300" data-i18n="tag_edu">Education</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">SMK Buana Insan · <span class="text-stone-500 dark:text-stone-400 font-normal">Tajur Halang, Jawa Barat, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e7_date">Mar 2025</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e7_b1">Taught Qur'an lessons to 30 vocational high school students covering reading fluency, memorization (tahfidz), and basic verse interpretation (tafsir).</li>
+                            <li data-i18n="e7_b2">Conducted formal reading and memorization assessments and delivered structured progress reports to homeroom teachers and school administrators.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- 8. English & Quran Course — Private Tutor -->
+                <article data-category="education" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e8_role">Private Tutor (English & Quran)</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300" data-i18n="tag_edu">Education</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">English & Quran Course · <span class="text-stone-500 dark:text-stone-400 font-normal">Tajur Halang, Jawa Barat, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e8_date">Jan 2024 – Mar 2025</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e8_b1">Provided English instruction to students from basic to intermediate levels using the CEFR framework, improving speaking, writing, and grammar proficiency.</li>
+                            <li data-i18n="e8_b2">Developed interactive learning modules, Quizziz practice games, and monthly progress reports for parents.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- 9. Tanur Muthmainnah — Executive Syiar Officer -->
+                <article data-category="outreach" class="exp-card relative pl-7 sm:pl-9">
+                    <span class="absolute -left-[9px] top-6 w-4 h-4 rounded-full bg-stone-700 dark:bg-stone-400 ring-4 ring-[#FAF9F6] dark:ring-[#0F1115]"></span>
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="e9_role">Executive Syiar Officer</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-500/10 text-stone-700 dark:text-stone-300" data-i18n="tag_outreach">Brand & Outreach</span>
+                                </div>
+                                <p class="text-sm font-medium text-stone-700 dark:text-stone-300 mt-0.5">Tanur Muthmainnah · <span class="text-stone-500 dark:text-stone-400 font-normal">Jakarta Raya, Indonesia</span></p>
+                            </div>
+                            <span class="font-mono text-xs font-medium px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="e9_date">Jul 2023 – Dec 2023</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed list-disc list-inside">
+                            <li data-i18n="e9_b1">Promoted Umrah and Hajj packages to prospective pilgrims through Instagram, Facebook, WhatsApp, and direct face-to-face consultations.</li>
+                            <li data-i18n="e9_b2">Created educational step-by-step Umrah procedure guides and departure updates, driving +10 inquiries/registrations per month and a 47% rise in social media engagement.</li>
+                        </ul>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- 4. Featured Case Studies (Interactive Detail Modals) -->
+        <section id="casestudies" class="py-16 md:py-20 border-b border-stone-200/80 dark:border-stone-800">
+            <div class="max-w-2xl mb-10">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-i18n="cs_eyebrow">Evidence & Outcomes</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1" data-i18n="cs_title">Featured Case Studies</h2>
+                <p class="text-stone-600 dark:text-stone-400 text-sm sm:text-base mt-2" data-i18n="cs_subtitle">
+                    Click any card to examine the problem context, structured methodology, and verified results from my CV.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Case Study 1 -->
+                <div onclick="openCaseStudyModal(0)" class="group rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-amber-600 transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300">Outlier · AI & LLM QA</span>
+                            <span class="text-xs font-mono text-stone-400 group-hover:text-amber-600 transition-colors" data-i18n="read_more">Inspect →</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2" data-i18n="cs1_card_title">LLM & Multimodal Quality Evaluation</h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="cs1_card_desc">
+                            Auditing generative AI text and image responses for factual accuracy, logical coherence, and safety compliance using structured English justifications.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 font-mono text-xs text-amber-800 dark:text-amber-400" data-i18n="cs1_metric">
+                        Focus: Multimodal Factuality, Reasoning & Safety
+                    </div>
+                </div>
+
+                <!-- Case Study 2 -->
+                <div onclick="openCaseStudyModal(1)" class="group rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-emerald-600 transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300">SMK Buana Insan · Pedagogy</span>
+                            <span class="text-xs font-mono text-stone-400 group-hover:text-emerald-600 transition-colors" data-i18n="read_more">Inspect →</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2" data-i18n="cs2_card_title">Vocational Qur'an Literacy Acceleration</h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="cs2_card_desc">
+                            Structured reading, tahfidz, and simplified tafsir program for 30 vocational high school students starting from a 12/30 proficient baseline.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 font-mono text-xs text-emerald-800 dark:text-emerald-400" data-i18n="cs2_metric">
+                        Cohort: 30 Students · Formal Admin Progress Reporting
+                    </div>
+                </div>
+
+                <!-- Case Study 3 -->
+                <div onclick="openCaseStudyModal(2)" class="group rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-emerald-600 transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300">CEFR · Gamified Learning</span>
+                            <span class="text-xs font-mono text-stone-400 group-hover:text-emerald-600 transition-colors" data-i18n="read_more">Inspect →</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2" data-i18n="cs3_card_title">CEFR & Gamified Confidence Building</h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="cs3_card_desc">
+                            3-month customized CEFR + Quizziz intervention for a 4th-grade beginner learner overcoming speaking fear and mastering tenses.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 font-mono text-xs text-emerald-800 dark:text-emerald-400" data-i18n="cs3_metric">
+                        Result: Measurable Speaking & School Grade Gains in 90 Days
+                    </div>
+                </div>
+
+                <!-- Case Study 4 -->
+                <div onclick="openCaseStudyModal(3)" class="group rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 shadow-sm hover:border-amber-600 transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-stone-500/10 text-stone-700 dark:text-stone-300">Tanur Muthmainnah · Growth</span>
+                            <span class="text-xs font-mono text-stone-400 group-hover:text-amber-600 transition-colors" data-i18n="read_more">Inspect →</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-white mb-2" data-i18n="cs4_card_title">Digital Syiar & Growth Campaign</h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed" data-i18n="cs4_card_desc">
+                            Educational content strategy explaining step-by-step Umrah procedures across social media and direct WhatsApp consultations.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 font-mono text-xs text-amber-800 dark:text-amber-400" data-i18n="cs4_metric">
+                        Impact: +10 Monthly Inquiries/Registrations & +47% Engagement
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Education, Certifications & Languages Grid -->
+        <section id="credentials" class="py-16 md:py-20 border-b border-stone-200/80 dark:border-stone-800">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Education & Certifications (Left 7 Cols) -->
+                <div class="lg:col-span-7 space-y-8">
+                    <!-- Education -->
+                    <div>
+                        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-i18n="edu_eyebrow">Academic Background</span>
+                        <h2 class="text-2xl font-bold text-stone-900 dark:text-white mt-1 mb-4" data-i18n="edu_title">Education</h2>
+
+                        <div class="space-y-4">
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300" data-i18n="edu1_badge">Bachelor of Education</span>
+                                    <span class="font-mono text-xs text-stone-500 dark:text-stone-400">Sep 2023 – Sep 2027</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-stone-900 dark:text-white">Universitas Tama Jagakarsa</h3>
+                                <p class="text-sm text-stone-600 dark:text-stone-300 mt-0.5" data-i18n="edu1_major">English / Language Arts Teacher Education</p>
+                            </div>
+
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-i18n="edu2_badge">Senior High School</span>
+                                    <span class="font-mono text-xs text-stone-500 dark:text-stone-400">Dec 2020 – Jul 2023</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-stone-900 dark:text-white">SMAS Baitussalam</h3>
+                                <p class="text-sm text-stone-600 dark:text-stone-300 mt-0.5" data-i18n="edu2_major">Social Sciences (Ilmu Pengetahuan Sosial)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certifications -->
+                    <div>
+                        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400" data-i18n="cert_eyebrow">Verified Credentials</span>
+                        <h2 class="text-2xl font-bold text-stone-900 dark:text-white mt-1 mb-4" data-i18n="cert_title">Certifications (5)</h2>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-4 flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-amber-600/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-mono text-xs font-bold shrink-0">01</span>
+                                <span class="font-semibold text-sm text-stone-900 dark:text-white">Generative AI: From Prompt to Partnership</span>
+                            </div>
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-4 flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-amber-600/10 text-amber-700 dark:text-amber-400 flex items-center justify-center font-mono text-xs font-bold shrink-0">02</span>
+                                <span class="font-semibold text-sm text-stone-900 dark:text-white">Artificial Intelligence</span>
+                            </div>
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-4 flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-700/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-mono text-xs font-bold shrink-0">03</span>
+                                <span class="font-semibold text-sm text-stone-900 dark:text-white">C1 English Level</span>
+                            </div>
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-4 flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-700/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-mono text-xs font-bold shrink-0">04</span>
+                                <span class="font-semibold text-sm text-stone-900 dark:text-white">Bahasa Mandarin</span>
+                            </div>
+                            <div class="rounded-2xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-4 flex items-center gap-3 shadow-sm sm:col-span-2">
+                                <span class="w-8 h-8 rounded-xl bg-stone-500/10 text-stone-700 dark:text-stone-300 flex items-center justify-center font-mono text-xs font-bold shrink-0">05</span>
+                                <span class="font-semibold text-sm text-stone-900 dark:text-white">Microsoft Excel Basic</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Languages with Visual Proficiency Bars (Right 5 Cols) -->
+                <div class="lg:col-span-5">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-i18n="lang_eyebrow">Multilingual Capability</span>
+                    <h2 class="text-2xl font-bold text-stone-900 dark:text-white mt-1 mb-4" data-i18n="lang_title">Languages</h2>
+
+                    <div class="rounded-3xl bg-white dark:bg-[#171A21] border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7 space-y-6 shadow-sm">
+                        <!-- Bahasa Indonesia -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="font-bold text-stone-900 dark:text-white">Bahasa Indonesia</span>
+                                <span class="font-mono text-xs text-emerald-700 dark:text-emerald-400" data-i18n="lang_id_lvl">Native or Bilingual</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-emerald-600" style="width: 100%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bahasa Inggris -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="font-bold text-stone-900 dark:text-white" data-i18n="lang_en_name">Bahasa Inggris (English)</span>
+                                <span class="font-mono text-xs text-amber-700 dark:text-amber-400" data-i18n="lang_en_lvl">Full Professional (C1)</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-emerald-600" style="width: 92%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bahasa Arab -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="font-bold text-stone-900 dark:text-white" data-i18n="lang_ar_name">Bahasa Arab (Arabic)</span>
+                                <span class="font-mono text-xs text-stone-500 dark:text-stone-400" data-i18n="lang_ar_lvl">Limited Working</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-stone-700 dark:bg-stone-400" style="width: 55%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bahasa Mandarin -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="font-bold text-stone-900 dark:text-white" data-i18n="lang_zh_name">Bahasa Mandarin</span>
+                                <span class="font-mono text-xs text-stone-500 dark:text-stone-400" data-i18n="lang_zh_lvl">Elementary</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-amber-600/80" style="width: 40%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-stone-100 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400 leading-relaxed" data-i18n="lang_note">
+                            Equipped for bilingual English–Indonesian LLM evaluation, formal grammar auditing, and multilingual learner support.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Contact & GitHub Pages Badge -->
+        <section id="contact" class="py-16 md:py-20">
+            <div class="rounded-3xl bg-stone-900 dark:bg-[#171A21] border border-stone-800 text-white p-8 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-amber-600/15 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-400" data-i18n="contact_eyebrow">Direct Contact</span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight" data-i18n="contact_title">
+                            Let's Collaborate on AI Data Quality & Education Projects
+                        </h2>
+                        <p class="text-stone-300 text-sm sm:text-base leading-relaxed max-w-xl" data-i18n="contact_subtitle">
+                            Actively seeking remote and full-time opportunities in AI Data Evaluation, Data Annotation, Linguistic QA, and English / Primary Education.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-stone-200">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span>Area DKI Jakarta & Bogor (Tajur Halang), Indonesia</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Direct Contact Cards -->
+                    <div class="lg:col-span-5 flex flex-col gap-3 bg-white/5 border border-white/10 rounded-2xl p-5">
+                        <!-- Email Copy Card -->
+                        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                            <a id="contactEmailMailto" href="mailto:aryaruflansyah.worker@gmail.com" class="flex items-center gap-2.5 text-sm font-medium text-white hover:text-amber-300 transition-colors truncate">
+                                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <span id="contactEmailText" class="truncate">aryaruflansyah.worker@gmail.com</span>
+                            </a>
+                            <button onclick="copyEmail()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-mono text-xs font-bold transition-colors cursor-pointer shrink-0" data-i18n="copy_btn">
+                                Copy
+                            </button>
+                        </div>
+
+                        <!-- LinkedIn Card -->
+                        <a id="contactLinkedinLink" href="https://www.linkedin.com/in/arya-ruflansyah" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path></svg>
+                                <span class="text-sm font-medium">LinkedIn</span>
+                            </div>
+                            <span id="contactLinkedinText" class="text-xs font-mono text-stone-300 truncate max-w-[180px]">linkedin.com/in/arya-ruflansyah</span>
+                        </a>
+
+                        <!-- GitHub Pages Badge -->
+                        <a id="contactGithubPagesLink" href="https://ary-edulangtech.github.io" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                                <span class="text-sm font-medium text-amber-200">GitHub Pages</span>
+                            </div>
+                            <span id="contactGithubPagesText" class="text-xs font-mono text-amber-300 truncate max-w-[185px]">ary-edulangtech.github.io</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200/80 dark:border-stone-800 py-8 text-xs text-stone-500 dark:text-stone-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© <span id="current-year"></span> Arya Ruflansyah · <span class="font-mono">ary-edulangtech.github.io</span></p>
+            <div class="flex items-center gap-4 no-print">
+                <button onclick="openCustomizeModal()" class="font-mono text-amber-700 dark:text-amber-400 hover:underline cursor-pointer" data-i18n="customize_btn">
+                    Customize Links & Photo
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Case Study Details -->
+    <div id="casestudy-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/65 backdrop-blur-sm" onclick="closeCaseStudyModal()">
+        <div class="bg-white dark:bg-[#171A21] border border-stone-200 dark:border-stone-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <span id="cs-badge" class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-amber-600/10 text-amber-800 dark:text-amber-300">Case Study</span>
+                    <h3 id="cs-title" class="text-xl sm:text-2xl font-bold text-stone-900 dark:text-white mt-3">Case Study Title</h3>
+                </div>
+                <button onclick="closeCaseStudyModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-stone-600 dark:text-stone-300">
+                <div>
+                    <h4 class="font-bold text-stone-900 dark:text-white mb-1" data-i18n="cs_challenge_lbl">Context & Challenge</h4>
+                    <p id="cs-challenge" class="leading-relaxed"></p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-900 dark:text-white mb-1" data-i18n="cs_action_lbl">Structured Execution</h4>
+                    <p id="cs-action" class="leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-700/10 border border-emerald-700/20">
+                    <h4 class="font-bold text-emerald-800 dark:text-emerald-300 mb-1" data-i18n="cs_result_lbl">Verified Outcome</h4>
+                    <p id="cs-result" class="text-stone-800 dark:text-stone-200 font-medium leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeCaseStudyModal()" class="px-5 py-2.5 rounded-xl bg-stone-900 dark:bg-amber-600 text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer" data-i18n="modal_close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Customize Links & Photo Preview Modal -->
+    <div id="customize-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/65 backdrop-blur-sm" onclick="closeCustomizeModal()">
+        <div class="bg-white dark:bg-[#171A21] border border-stone-200 dark:border-stone-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-stone-900 dark:text-white" data-i18n="cust_title">Customize Links & Portrait</h3>
+                <button onclick="closeCustomizeModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-white cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Photo Preview Box inside Modal -->
+            <div class="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-[#0F1115] border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+                <div class="text-xs">
+                    <div class="font-bold text-stone-900 dark:text-white" data-i18n="cust_photo_lbl">Portrait Photo (profile.jpg)</div>
+                    <div class="text-stone-500 dark:text-stone-400 mt-0.5" data-i18n="cust_photo_hint">Select your photo from disk to test live preview</div>
+                </div>
+                <button type="button" onclick="triggerPhotoUpload()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0 cursor-pointer" data-i18n="choose_photo_btn">
+                    Choose Photo
+                </button>
+            </div>
+
+            <form onsubmit="saveCustomLinks(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Email</label>
+                    <input id="input-email" type="email" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0F1115] text-sm focus:outline-none focus:border-amber-600" value="aryaruflansyah.worker@gmail.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">LinkedIn URL</label>
+                    <input id="input-linkedin" type="url" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0F1115] text-sm focus:outline-none focus:border-amber-600" value="https://www.linkedin.com/in/arya-ruflansyah">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Website / GitHub Pages URL</label>
+                    <input id="input-website" type="url" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0F1115] text-sm focus:outline-none focus:border-amber-600" value="https://ary-edulangtech.github.io">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">GitHub Profile URL</label>
+                    <input id="input-github" type="url" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0F1115] text-sm focus:outline-none focus:border-amber-600" value="https://github.com/ary-edulangtech">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCustomizeModal()" class="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold cursor-pointer" data-i18n="cancel_btn">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-stone-900 dark:bg-amber-600 text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer" data-i18n="save_btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Bilingual Translations (EN / ID)
+        const translations = {
+            en: {
+                nav_about: "About",
+                nav_competencies: "Competencies",
+                nav_experience: "Experience",
+                nav_casestudies: "Case Studies",
+                nav_credentials: "Credentials",
+                nav_contact: "Contact",
+                hero_badge: "Available for Remote AI Data Evaluation & Education Roles",
+                hero_subtitle: "Undergraduate English Education Student · AI Data Annotator & LLM Evaluator · English & Primary Educator",
+                hero_bio: "English Education and Language Professional combining pedagogical expertise (Universitas Tama Jagakarsa) with analytical Large Language Model (LLM) evaluation, multimodal data annotation, prompt engineering, and structured curriculum design (Cambridge Curriculum, Kurikulum Merdeka, and CEFR). Proven ability to manage dual responsibilities across AI quality auditing, classroom instruction, and digital outreach.",
+                cta_contact: "Contact Me",
+                cta_casestudies: "View Case Studies",
+                cta_print: "Print / Save CV",
+                copy_short: "Copy",
+                fallback_caption: "Upload profile.jpg alongside index.html",
+                preview_photo_btn: "Preview Photo Now",
+                badge_langs: "4 Languages",
+                badge_certs: "5 Certs",
+                comp_eyebrow: "Core Pillars",
+                comp_title: "Multidisciplinary Competencies",
+                comp_subtitle: "Bridging rigorous linguistic evaluation for AI models with structured classroom pedagogy and digital community outreach.",
+                p1_title: "AI Data Annotation & LLM Evaluation",
+                p1_b1: "Multimodal text & visual response rating",
+                p1_b2: "Factual accuracy, reasoning logic & safety compliance",
+                p1_b3: "Prompt engineering & formal grammar analysis",
+                p1_b4: "Structured English technical justifications & rubric adherence",
+                p2_title: "English & Primary Education",
+                p2_b1: "Cambridge Curriculum, Kurikulum Merdeka & CEFR framework",
+                p2_b2: "Interactive worksheets, board activities & Quizziz modules",
+                p2_b3: "Qur'an reading fluency, Tahfidz & simplified Tafsir",
+                p2_b4: "Summative exam prep & formal student progress reporting",
+                p3_title: "Brand Outreach & CRM Communications",
+                p3_b1: "Multi-channel outreach (LinkedIn, Instagram, Facebook, WhatsApp)",
+                p3_b2: "Customer Relationship Management (CRM) & lead nurturing",
+                p3_b3: "Trial class coordination & prospective client onboarding",
+                p3_b4: "Educational content creation & Microsoft Excel tracking",
+                exp_eyebrow: "Career History",
+                exp_title: "Professional Experience (9 Roles)",
+                exp_subtitle: "Filter roles across AI & Tech, Education, and Brand & Outreach.",
+                filter_all: "All (9)",
+                filter_ai: "AI & Tech",
+                filter_edu: "Education",
+                filter_outreach: "Brand & Outreach",
+                tag_ai: "AI & Tech",
+                tag_edu: "Education",
+                tag_outreach: "Brand & Outreach",
+                e1_role: "Primary Education Tutor",
+                e1_date: "Jun 2026 – Present",
+                e1_b1: "Delivered comprehensive tutoring across core primary subjects (Science, Mathematics, English, Bahasa Indonesia, and Pancasila) aligned with both the Cambridge Curriculum and Kurikulum Merdeka.",
+                e1_b2: "Designed tailored learning materials, including interactive worksheets and educational board activities, to enhance student engagement.",
+                e1_b3: "Assisted students with daily homework, critical thinking development, and exam preparations (Summative Test & Final Test), providing regular performance feedback to parents and management.",
+                e2_role: "English Teacher",
+                e2_date: "Jul 2025 – Present",
+                e2_b1: "Delivers structured secondary English instruction for vocational high school students, focusing on communicative grammar, reading comprehension, and practical language fluency.",
+                e3_role: "AI Data Annotator",
+                e3_date: "Jun 2026 – Jul 2026",
+                e3_b1: "Analyzed and rated generative AI responses across text and visual data for factual accuracy, reasoning logic, and safety compliance.",
+                e3_b2: "Authored clear, structured technical justifications in English detailing model performance and comparative quality metrics.",
+                e3_b3: "Consistently applied complex, evolving task guidelines to high-precision data annotations under strict remote deliverables.",
+                e4_role: "Brand Officer",
+                e4_date: "May 2026 – Jul 2026",
+                e4_b1: "Promoted Kunkwan's Mandarin training programs through active social media outreach (LinkedIn, Facebook, Instagram, and WhatsApp) to raise brand awareness.",
+                e4_b2: "Identified, contacted, and engaged prospective students via chat and direct messaging to handle inquiries and introduce trial classes.",
+                e4_b3: "Invited and coordinated potential student attendance for online briefs and trial sessions, ensuring smooth event onboarding.",
+                e5_role: "Quran Teacher",
+                e5_date: "Jul 2025 – Dec 2025",
+                e5_b1: "Instructed elementary madrasah students in Qur'an recitation accuracy, tajwid fundamentals, and structured verse memorization.",
+                e6_role: "Trainee",
+                e6_date: "Jun 2025 – Oct 2025",
+                e6_b1: "Completed a 5-month remote traineeship with a Tokyo-based EdTech communication company, collaborating in an international English-speaking environment.",
+                e7_role: "Quran Teacher",
+                e7_date: "Mar 2025",
+                e7_b1: "Taught Qur'an lessons to 30 vocational high school students covering reading fluency, memorization (tahfidz), and basic verse interpretation (tafsir).",
+                e7_b2: "Conducted formal reading and memorization assessments and delivered structured progress reports to homeroom teachers and school administrators.",
+                e8_role: "Private Tutor (English & Quran)",
+                e8_date: "Jan 2024 – Mar 2025",
+                e8_b1: "Provided English instruction to students from basic to intermediate levels using the CEFR framework, improving speaking, writing, and grammar proficiency.",
+                e8_b2: "Developed interactive learning modules, Quizziz practice games, and monthly progress reports for parents.",
+                e9_role: "Executive Syiar Officer",
+                e9_date: "Jul 2023 – Dec 2023",
+                e9_b1: "Promoted Umrah and Hajj packages to prospective pilgrims through Instagram, Facebook, WhatsApp, and direct face-to-face consultations.",
+                e9_b2: "Created educational step-by-step Umrah procedure guides and departure updates, driving +10 inquiries/registrations per month and a 47% rise in social media engagement.",
+                cs_eyebrow: "Evidence & Outcomes",
+                cs_title: "Featured Case Studies",
+                cs_subtitle: "Click any card to examine the problem context, structured methodology, and verified results from my CV.",
+                read_more: "Inspect →",
+                cs1_card_title: "LLM & Multimodal Quality Evaluation",
+                cs1_card_desc: "Auditing generative AI text and image responses for factual accuracy, logical coherence, and safety compliance using structured English justifications.",
+                cs1_metric: "Focus: Multimodal Factuality, Reasoning & Safety",
+                cs2_card_title: "Vocational Qur'an Literacy Acceleration",
+                cs2_card_desc: "Structured reading, tahfidz, and simplified tafsir program for 30 vocational high school students starting from a 12/30 proficient baseline.",
+                cs2_metric: "Cohort: 30 Students · Formal Admin Progress Reporting",
+                cs3_card_title: "CEFR & Gamified Confidence Building",
+                cs3_card_desc: "3-month customized CEFR + Quizziz intervention for a 4th-grade beginner learner overcoming speaking fear and mastering tenses.",
+                cs3_metric: "Result: Measurable Speaking & School Grade Gains in 90 Days",
+                cs4_card_title: "Digital Syiar & Growth Campaign",
+                cs4_card_desc: "Educational content strategy explaining step-by-step Umrah procedures across social media and direct WhatsApp consultations.",
+                cs4_metric: "Impact: +10 Monthly Inquiries/Registrations & +47% Engagement",
+                edu_eyebrow: "Academic Background",
+                edu_title: "Education",
+                edu1_badge: "Bachelor of Education",
+                edu1_major: "English / Language Arts Teacher Education",
+                edu2_badge: "Senior High School",
+                edu2_major: "Social Sciences (Ilmu Pengetahuan Sosial)",
+                cert_eyebrow: "Verified Credentials",
+                cert_title: "Certifications (5)",
+                lang_eyebrow: "Multilingual Capability",
+                lang_title: "Languages",
+                lang_id_lvl: "Native or Bilingual",
+                lang_en_name: "Bahasa Inggris (English)",
+                lang_en_lvl: "Full Professional (C1)",
+                lang_ar_name: "Bahasa Arab (Arabic)",
+                lang_ar_lvl: "Limited Working",
+                lang_zh_name: "Bahasa Mandarin",
+                lang_zh_lvl: "Elementary",
+                lang_note: "Equipped for bilingual English–Indonesian LLM evaluation, formal grammar auditing, and multilingual learner support.",
+                contact_eyebrow: "Direct Contact",
+                contact_title: "Let's Collaborate on AI Data Quality & Education Projects",
+                contact_subtitle: "Actively seeking remote and full-time opportunities in AI Data Evaluation, Data Annotation, Linguistic QA, and English / Primary Education.",
+                copy_btn: "Copy",
+                customize_btn: "Customize Links & Photo",
+                cs_challenge_lbl: "Context & Challenge",
+                cs_action_lbl: "Structured Execution",
+                cs_result_lbl: "Verified Outcome",
+                modal_close: "Close",
+                cust_title: "Customize Links & Portrait",
+                cust_photo_lbl: "Portrait Photo (profile.jpg)",
+                cust_photo_hint: "Select your photo from disk to test live preview",
+                choose_photo_btn: "Choose Photo",
+                cancel_btn: "Cancel",
+                save_btn: "Save Changes",
+                toast_copied: "Email copied to clipboard!",
+                toast_saved: "Profile links updated!",
+                toast_photo: "Portrait preview updated!"
+            },
+            id: {
+                nav_about: "Tentang",
+                nav_competencies: "Kompetensi",
+                nav_experience: "Pengalaman",
+                nav_casestudies: "Studi Kasus",
+                nav_credentials: "Kredensial",
+                nav_contact: "Kontak",
+                hero_badge: "Terbuka untuk Peran Evaluasi Data AI & Pendidikan Jarak Jauh",
+                hero_subtitle: "Mahasiswa Pendidikan Bahasa Inggris · AI Data Annotator & Evaluator LLM · Pendidik Bahasa Inggris & Dasar",
+                hero_bio: "Profesional Pendidikan Bahasa Inggris yang memadukan keahlian pedagogis (Universitas Tama Jagakarsa) dengan evaluasi analitis Large Language Model (LLM), anotasi data multimodal, prompt engineering, serta desain kurikulum terstruktur (Cambridge Curriculum, Kurikulum Merdeka, dan CEFR). Terbukti mampu mengelola tanggung jawab ganda di audit kualitas AI, pengajaran kelas, dan komunikasi digital.",
+                cta_contact: "Hubungi Saya",
+                cta_casestudies: "Lihat Studi Kasus",
+                cta_print: "Cetak / Simpan CV",
+                copy_short: "Salin",
+                fallback_caption: "Unggah profile.jpg di folder yang sama dengan index.html",
+                preview_photo_btn: "Pratinjau Foto Sekarang",
+                badge_langs: "4 Bahasa",
+                badge_certs: "5 Sertifikat",
+                comp_eyebrow: "Pilar Utama",
+                comp_title: "Kompetensi Multidisiplin",
+                comp_subtitle: "Menghubungkan evaluasi linguistik yang ketat untuk model AI dengan pedagogi kelas terstruktur dan komunikasi komunitas digital.",
+                p1_title: "Anotasi Data AI & Evaluasi LLM",
+                p1_b1: "Penilaian respons multimodal teks & visual",
+                p1_b2: "Akurasi faktual, logika penalaran & kepatuhan keamanan",
+                p1_b3: "Prompt engineering & analisis tata bahasa formal",
+                p1_b4: "Justifikasi teknis berbahasa Inggris & kepatuhan rubrik",
+                p2_title: "Pendidikan Bahasa Inggris & Dasar",
+                p2_b1: "Kurikulum Cambridge, Kurikulum Merdeka & kerangka CEFR",
+                p2_b2: "Lembar kerja interaktif, aktivitas papan & modul Quizziz",
+                p2_b3: "Kelancaran baca Al-Qur'an, Tahfidz & Tafsir sederhana",
+                p2_b4: "Persiapan ujian sumatif & laporan perkembangan siswa",
+                p3_title: "Brand Outreach & Komunikasi CRM",
+                p3_b1: "Kampanye multi-kanal (LinkedIn, Instagram, Facebook, WhatsApp)",
+                p3_b2: "Customer Relationship Management (CRM) & pengelolaan prospek",
+                p3_b3: "Koordinasi kelas uji coba & pendampingan calon peserta",
+                p3_b4: "Pembuatan konten edukatif & pelacakan Microsoft Excel",
+                exp_eyebrow: "Jejak Karier",
+                exp_title: "Pengalaman Profesional (9 Peran)",
+                exp_subtitle: "Filter pengalaman berdasarkan kategori AI & Teknologi, Pendidikan, serta Brand & Outreach.",
+                filter_all: "Semua (9)",
+                filter_ai: "AI & Teknologi",
+                filter_edu: "Pendidikan",
+                filter_outreach: "Brand & Outreach",
+                tag_ai: "AI & Teknologi",
+                tag_edu: "Pendidikan",
+                tag_outreach: "Brand & Outreach",
+                e1_role: "Tutor Pendidikan Dasar (Primary Tutor)",
+                e1_date: "Jun 2026 – Sekarang",
+                e1_b1: "Memberikan bimbingan komprehensif pada mata pelajaran inti tingkat dasar (IPA, Matematika, Bahasa Inggris, Bahasa Indonesia, dan Pancasila) yang selaras dengan Kurikulum Cambridge dan Kurikulum Merdeka.",
+                e1_b2: "Merancang materi pembelajaran khusus berupa lembar kerja interaktif dan aktivitas papan edukatif untuk meningkatkan keterlibatan siswa.",
+                e1_b3: "Membantu pekerjaan rumah harian, pengembangan daya pikir kritis, dan persiapan ujian (Sumatif & Akhir), serta memberikan laporan perkembangan rutin kepada orang tua dan manajemen.",
+                e2_role: "Guru Bahasa Inggris (English Teacher)",
+                e2_date: "Jul 2025 – Sekarang",
+                e2_b1: "Menyampaikan pembelajaran Bahasa Inggris terstruktur bagi siswa SMK dengan fokus pada tata bahasa komunikatif, pemahaman bacaan, dan kelancaran berbahasa.",
+                e3_role: "AI Data Annotator",
+                e3_date: "Jun 2026 – Jul 2026",
+                e3_b1: "Menganalisis dan menilai respons AI generatif pada data teks dan visual terkait akurasi faktual, logika penalaran, dan kepatuhan keamanan.",
+                e3_b2: "Menulis justifikasi teknis yang jelas dan terstruktur dalam Bahasa Inggris mengenai kinerja model serta metrik perbandingan kualitas.",
+                e3_b3: "Menerapkan pedoman tugas yang kompleks dan dinamis secara konsisten pada anotasi data berpresisi tinggi.",
+                e4_role: "Brand Officer",
+                e4_date: "Mei 2026 – Jul 2026",
+                e4_b1: "Mempromosikan program pelatihan bahasa Mandarin Kunkwan melalui media sosial (LinkedIn, Facebook, Instagram, dan WhatsApp) untuk meningkatkan kesadaran merek.",
+                e4_b2: "Mengidentifikasi dan menghubungi calon siswa melalui pesan langsung untuk menjawab pertanyaan serta mengenalkan kelas uji coba.",
+                e4_b3: "Mengundang dan mengoordinasikan kehadiran calon siswa pada sesi pengarahan daring dan kelas uji coba.",
+                e5_role: "Guru Al-Qur'an (Quran Teacher)",
+                e5_date: "Jul 2025 – Des 2025",
+                e5_b1: "Membimbing siswa madrasah ibtidaiyah dalam ketepatan bacaan Al-Qur'an, dasar tajwid, dan hafalan ayat terstruktur.",
+                e6_role: "Trainee",
+                e6_date: "Jun 2025 – Okt 2025",
+                e6_b1: "Menyelesaikan program pelatihan jarak jauh selama 5 bulan bersama perusahaan komunikasi EdTech berbasis di Tokyo dalam lingkungan kerja berbahasa Inggris.",
+                e7_role: "Guru Al-Qur'an (Quran Teacher)",
+                e7_date: "Mar 2025",
+                e7_b1: "Mengajar Al-Qur'an kepada 30 siswa SMK meliputi kelancaran membaca, hafalan (tahfidz), dan pemahaman dasar ayat (tafsir).",
+                e7_b2: "Melakukan penilaian bacaan serta hafalan dan menyerahkan laporan perkembangan terstruktur kepada wali kelas dan pihak sekolah.",
+                e8_role: "Tutor Privat (Bahasa Inggris & Al-Qur'an)",
+                e8_date: "Jan 2024 – Mar 2025",
+                e8_b1: "Memberikan pengajaran Bahasa Inggris tingkat dasar hingga menengah menggunakan kerangka CEFR untuk meningkatkan kemampuan berbicara, menulis, dan tata bahasa.",
+                e8_b2: "Menyusun modul pembelajaran interaktif, latihan kuis melalui Quizziz, dan laporan perkembangan bulanan bagi orang tua.",
+                e9_role: "Executive Syiar Officer",
+                e9_date: "Jul 2023 – Des 2023",
+                e9_b1: "Mempromosikan paket Umrah dan Haji kepada calon jamaah melalui Instagram, Facebook, WhatsApp, serta konsultasi tatap muka.",
+                e9_b2: "Membuat konten edukatif tata cara Umrah langkah demi langkah dan pembaruan keberangkatan, menghasilkan +10 pertanyaan/pendaftaran per bulan serta kenaikan 47% interaksi media sosial.",
+                cs_eyebrow: "Bukti & Hasil",
+                cs_title: "Studi Kasus Pilihan",
+                cs_subtitle: "Klik kartu mana saja untuk melihat konteks tantangan, metodologi terstruktur, dan hasil terukur dari CV saya.",
+                read_more: "Detail →",
+                cs1_card_title: "Evaluasi Kualitas LLM & Multimodal",
+                cs1_card_desc: "Mengaudit respons teks dan gambar AI generatif terkait akurasi faktual, koherensi logis, dan kepatuhan keamanan dengan justifikasi teknis.",
+                cs1_metric: "Fokus: Faktualitas Multimodal, Penalaran & Keamanan",
+                cs2_card_title: "Akselerasi Literasi Al-Qur'an SMK",
+                cs2_card_desc: "Program terstruktur membaca, tahfidz, dan tafsir sederhana bagi 30 siswa SMK dari titik awal 12/30 siswa yang lancar membaca.",
+                cs2_metric: "Peserta: 30 Siswa · Pelaporan Formal Administrasi Sekolah",
+                cs3_card_title: "Peningkatan Percaya Diri Berbasis CEFR & Quizziz",
+                cs3_card_desc: "Intervensi khusus 3 bulan berbasis CEFR + Quizziz bagi siswa kelas 4 SD pemula untuk mengatasi rasa takut berbicara dan menguasai tenses.",
+                cs3_metric: "Hasil: Peningkatan Speaking & Nilai Sekolah dalam 90 Hari",
+                cs4_card_title: "Kampanye Syiar Digital & Pertumbuhan",
+                cs4_card_desc: "Strategi konten edukatif tata cara Umrah bertahap di media sosial dan konsultasi langsung WhatsApp.",
+                cs4_metric: "Dampak: +10 Pertanyaan/Pendaftaran Bulanan & +47% Interaksi",
+                edu_eyebrow: "Latar Belakang Akademik",
+                edu_title: "Pendidikan",
+                edu1_badge: "Sarjana Pendidikan (S.Pd.)",
+                edu1_major: "Pendidikan Bahasa Inggris / Language Arts",
+                edu2_badge: "Sekolah Menengah Atas",
+                edu2_major: "Ilmu Pengetahuan Sosial (IPS)",
+                cert_eyebrow: "Kredensial Terverifikasi",
+                cert_title: "Sertifikasi (5)",
+                lang_eyebrow: "Kemampuan Multibahasa",
+                lang_title: "Bahasa",
+                lang_id_lvl: "Penutur Jati / Bilingual",
+                lang_en_name: "Bahasa Inggris (English)",
+                lang_en_lvl: "Profesional Penuh (C1)",
+                lang_ar_name: "Bahasa Arab (Arabic)",
+                lang_ar_lvl: "Komunikasi Kerja Terbatas",
+                lang_zh_name: "Bahasa Mandarin",
+                lang_zh_lvl: "Dasar (Elementary)",
+                lang_note: "Siap mendukung evaluasi LLM dwibahasa Inggris–Indonesia, audit tata bahasa formal, serta pendampingan pelajar multibahasa.",
+                contact_eyebrow: "Kontak Langsung",
+                contact_title: "Mari Berkolaborasi dalam Proyek Kualitas Data AI & Pendidikan",
+                contact_subtitle: "Terbuka untuk peluang kerja jarak jauh maupun penuh waktu di bidang Evaluasi Data AI, Anotasi Data, QA Linguistik, dan Pendidikan Bahasa Inggris / Dasar.",
+                copy_btn: "Salin",
+                customize_btn: "Ubah Tautan & Foto",
+                cs_challenge_lbl: "Konteks & Tantangan",
+                cs_action_lbl: "Eksekusi Terstruktur",
+                cs_result_lbl: "Hasil Terukur",
+                modal_close: "Tutup",
+                cust_title: "Sesuaikan Tautan & Foto Profil",
+                cust_photo_lbl: "Foto Profil (profile.jpg)",
+                cust_photo_hint: "Pilih foto dari perangkat Anda untuk pratinjau langsung",
+                choose_photo_btn: "Pilih Foto",
+                cancel_btn: "Batal",
+                save_btn: "Simpan Perubahan",
+                toast_copied: "Email berhasil disalin!",
+                toast_saved: "Tautan profil diperbarui!",
+                toast_photo: "Pratinjau foto diperbarui!"
+            }
+        };
+
+        // Case Studies Modal Data
+        const caseStudies = [
+            {
+                badge: { en: "Outlier · AI & Multimodal QA", id: "Outlier · QA AI & Multimodal" },
+                title: {
+                    en: "LLM & Multimodal Quality Evaluation",
+                    id: "Evaluasi Kualitas LLM & Multimodal"
+                },
+                challenge: {
+                    en: "Generative AI models processing both text and visual prompts require high-precision human evaluation to detect subtle factual inaccuracies, logical flaws, and safety policy risks.",
+                    id: "Model AI generatif yang memproses prompt teks dan visual memerlukan evaluasi manusia berpresisi tinggi untuk mendeteksi ketidakakuratan faktual, celah logika, dan risiko keamanan."
+                },
+                action: {
+                    en: "Evaluated comparative LLM outputs against strict, evolving rubrics, auditing multimodal alignment and writing structured technical justifications in English.",
+                    id: "Mengevaluasi perbandingan keluaran LLM berdasarkan rubrik teknis yang ketat dan dinamis, mengaudit keselarasan multimodal, serta menyusun justifikasi teknis berbahasa Inggris."
+                },
+                result: {
+                    en: "Delivered consistent, rubric-compliant quality evaluations and clear comparative performance metrics under remote production deadlines.",
+                    id: "Menghasilkan evaluasi kualitas yang konsisten sesuai rubrik serta metrik perbandingan kinerja yang jelas sesuai tenggat waktu jarak jauh."
+                }
+            },
+            {
+                badge: { en: "SMK Buana Insan · Pedagogy", id: "SMK Buana Insan · Pedagogi" },
+                title: {
+                    en: "Vocational Qur'an Literacy Acceleration",
+                    id: "Akselerasi Literasi Al-Qur'an Siswa SMK"
+                },
+                challenge: {
+                    en: "At a vocational high school cohort of 30 students, only 12 students could read the Qur'an proficiently due to limited instructional hours and varied reading backgrounds.",
+                    id: "Pada kelas berjumlah 30 siswa SMK, hanya 12 siswa yang mampu membaca Al-Qur'an dengan lancar karena keterbatasan waktu belajar dan perbedaan kemampuan awal."
+                },
+                action: {
+                    en: "Developed a structured lesson plan focused on reading accuracy, tahfidz memorization strategies, and simplified verse tafsir, paired with formal progress reports to homeroom teachers and administrators.",
+                    id: "Menyusun rencana pembelajaran terstruktur yang berfokus pada ketepatan bacaan, strategi hafalan tahfidz, dan tafsir ayat sederhana disertai laporan perkembangan formal bagi wali kelas serta pihak sekolah."
+                },
+                result: {
+                    en: "Achieved significant improvement in reading fluency and memorization retention beyond the 12/30 baseline, earning strong commendation from school administrators.",
+                    id: "Mencapai peningkatan signifikan pada kelancaran membaca dan daya ingat hafalan melampaui baseline 12/30 siswa serta mendapat apresiasi dari pihak manajemen sekolah."
+                }
+            },
+            {
+                badge: { en: "English & Quran Course · CEFR", id: "English & Quran Course · CEFR" },
+                title: {
+                    en: "CEFR & Gamified Confidence Building",
+                    id: "Peningkatan Percaya Diri Berbasis CEFR & Quizziz"
+                },
+                challenge: {
+                    en: "A 4th-grade student had minimal English exposure, struggled with basic tenses and pronunciation, and avoided speaking due to fear of making mistakes.",
+                    id: "Seorang siswa kelas 4 SD memiliki paparan Bahasa Inggris yang minim, kesulitan memahami tenses dasar serta pelafalan, dan takut berbicara karena khawatir berbuat salah."
+                },
+                action: {
+                    en: "Designed a personalized CEFR-aligned syllabus featuring everyday conversation practice, gamified Quizziz exercises, constructive feedback, and monthly parent progress reports.",
+                    id: "Merancang silabus khusus berbasis CEFR yang memadukan latihan percakapan sehari-hari, permainan edukatif melalui Quizziz, umpan balik konstruktif, dan laporan bulanan orang tua."
+                },
+                result: {
+                    en: "Within 3 months, the student gained confidence in Q&A speaking, expanded vocabulary and sentence structure, achieved higher school English grades, and continued long-term lessons.",
+                    id: "Dalam 3 bulan, siswa tampil lebih percaya diri saat sesi tanya jawab, menguasai kosakata dan struktur kalimat, meraih nilai Bahasa Inggris lebih tinggi di sekolah, dan melanjutkan les jangka panjang."
+                }
+            },
+            {
+                badge: { en: "Tanur Muthmainnah · Outreach & Growth", id: "Tanur Muthmainnah · Outreach & Pertumbuhan" },
+                title: {
+                    en: "Digital Syiar & Growth Campaign",
+                    id: "Kampanye Syiar Digital & Pertumbuhan"
+                },
+                challenge: {
+                    en: "In a highly competitive Umrah travel market, prospective first-time pilgrims needed clear, trustworthy guidance on packages and departure procedures.",
+                    id: "Di tengah persaingan ketat industri perjalanan Umrah, calon jamaah pemula membutuhkan panduan yang jelas dan terpercaya mengenai paket serta prosedur keberangkatan."
+                },
+                action: {
+                    en: "Created step-by-step educational Umrah procedure content, service highlights, and departure updates across Instagram, Facebook, and WhatsApp alongside direct personal consultations.",
+                    id: "Membuat konten edukatif langkah demi langkah tata cara Umrah, keunggulan layanan, dan pembaruan keberangkatan di Instagram, Facebook, dan WhatsApp disertai konsultasi langsung."
+                },
+                result: {
+                    en: "Contributed to an average increase of +10 inquiries and registrations per month alongside a +47% rise in social media engagement.",
+                    id: "Berkontribusi pada peningkatan rata-rata +10 pertanyaan dan pendaftaran per bulan serta kenaikan +47% interaksi media sosial."
+                }
+            }
+        ];
+
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'id' : 'en';
+            applyLanguage(currentLang);
+        }
+
+        function applyLanguage(lang) {
+            const dict = translations[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.textContent = dict[key];
+                }
+            });
+
+            const enSpan = document.getElementById('lang-en');
+            const idSpan = document.getElementById('lang-id');
+            if (lang === 'en') {
+                enSpan.className = 'text-amber-700 dark:text-amber-400 font-bold';
+                idSpan.className = 'text-stone-400 dark:text-stone-500';
+            } else {
+                idSpan.className = 'text-amber-700 dark:text-amber-400 font-bold';
+                enSpan.className = 'text-stone-400 dark:text-stone-500';
+            }
+        }
+
+        // Light / Dark Theme Toggle
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            localStorage.setItem('arya_theme', isDark ? 'dark' : 'light');
+            updateThemeIcons(isDark);
+        }
+
+        function updateThemeIcons(isDark) {
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+        }
+
+        (function initTheme() {
+            const savedTheme = localStorage.getItem('arya_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                updateThemeIcons(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcons(false);
+            }
+        })();
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+        function closeMobileMenu() {
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Portrait Image Handling & Local FileReader Preview
+        function handleHeroImgError() {
+            document.getElementById('heroProfileImg').classList.add('hidden');
+            document.getElementById('heroImgFallback').classList.remove('hidden');
+        }
+
+        function handleNavImgError() {
+            document.getElementById('navProfileImg').classList.add('hidden');
+            document.getElementById('navMonogramFallback').classList.remove('hidden');
+        }
+
+        function triggerPhotoUpload() {
+            document.getElementById('photoFileInput').click();
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                const heroImg = document.getElementById('heroProfileImg');
+                const navImg = document.getElementById('navProfileImg');
+
+                heroImg.src = dataUrl;
+                heroImg.classList.remove('hidden');
+                document.getElementById('heroImgFallback').classList.add('hidden');
+
+                navImg.src = dataUrl;
+                navImg.classList.remove('hidden');
+                document.getElementById('navMonogramFallback').classList.add('hidden');
+
+                showToast(translations[currentLang].toast_photo);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Filter Work Experience Timeline
+        function filterExperience(category) {
+            document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-filter') === category) {
+                    btn.className = 'exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-amber-600 text-white transition-all cursor-pointer';
+                } else {
+                    btn.className = 'exp-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#171A21] text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-amber-600 transition-all cursor-pointer';
+                }
+            });
+
+            document.querySelectorAll('.exp-card').forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Case Study Modal
+        function openCaseStudyModal(index) {
+            const cs = caseStudies[index];
+            if (!cs) return;
+
+            document.getElementById('cs-badge').textContent = cs.badge[currentLang];
+            document.getElementById('cs-title').textContent = cs.title[currentLang];
+            document.getElementById('cs-challenge').textContent = cs.challenge[currentLang];
+            document.getElementById('cs-action').textContent = cs.action[currentLang];
+            document.getElementById('cs-result').textContent = cs.result[currentLang];
+
+            const modal = document.getElementById('casestudy-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCaseStudyModal() {
+            const modal = document.getElementById('casestudy-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Customize Links Modal
+        function openCustomizeModal() {
+            const modal = document.getElementById('customize-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomizeModal() {
+            const modal = document.getElementById('customize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let activeEmail = 'aryaruflansyah.worker@gmail.com';
+
+        function saveCustomLinks(e) {
+            e.preventDefault();
+            const email = document.getElementById('input-email').value.trim();
+            const linkedin = document.getElementById('input-linkedin').value.trim();
+            const website = document.getElementById('input-website').value.trim();
+            const github = document.getElementById('input-github').value.trim();
+
+            const payload = { email, linkedin, website, github };
+            localStorage.setItem('arya_profile_links', JSON.stringify(payload));
+            applyCustomLinks(payload);
+            closeCustomizeModal();
+            showToast(translations[currentLang].toast_saved);
+        }
+
+        function applyCustomLinks(data) {
+            if (!data) return;
+            if (data.email) {
+                activeEmail = data.email;
+                document.getElementById('heroEmailLabel').textContent = data.email;
+                document.getElementById('contactEmailText').textContent = data.email;
+                document.getElementById('contactEmailMailto').href = 'mailto:' + data.email;
+                document.getElementById('input-email').value = data.email;
+            }
+            if (data.linkedin) {
+                document.getElementById('heroLinkedinLink').href = data.linkedin;
+                document.getElementById('heroLinkedinLabel').textContent = data.linkedin.replace(/^https?:\/\/(www\.)?/, '');
+                document.getElementById('contactLinkedinLink').href = data.linkedin;
+                document.getElementById('contactLinkedinText').textContent = data.linkedin.replace(/^https?:\/\/(www\.)?/, '');
+                document.getElementById('input-linkedin').value = data.linkedin;
+            }
+            if (data.website) {
+                const cleanWeb = data.website.replace(/^https?:\/\//, '');
+                document.getElementById('navDomainLabel').textContent = cleanWeb;
+                document.getElementById('heroWebLink').href = data.website;
+                document.getElementById('heroWebLabel').textContent = cleanWeb;
+                document.getElementById('contactGithubPagesLink').href = data.website;
+                document.getElementById('contactGithubPagesText').textContent = cleanWeb;
+                document.getElementById('input-website').value = data.website;
+            }
+            if (data.github) {
+                document.getElementById('heroGithubLink').href = data.github;
+                document.getElementById('heroGithubLabel').textContent = data.github.replace(/^https?:\/\//, '');
+                document.getElementById('input-github').value = data.github;
+            }
+        }
+
+        (function initLinks() {
+            const raw = localStorage.getItem('arya_profile_links');
+            if (raw) {
+                try {
+                    applyCustomLinks(JSON.parse(raw));
+                } catch (e) {}
+            }
+        })();
+
+        // Copy Email using execCommand for iframe compatibility
+        function copyEmail() {
+            const tempInput = document.createElement('input');
+            tempInput.value = activeEmail;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(translations[currentLang].toast_copied);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-3 rounded-2xl bg-stone-900 dark:bg-amber-600 text-white text-xs font-semibold shadow-lg border border-stone-700 dark:border-amber-500 transition-all duration-300';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
